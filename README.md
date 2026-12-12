@@ -120,6 +120,10 @@ python run_GNN.py --dataset=Minesweeper --system=sies
 
 ## References
 
+Ji Chen, Song Chen, Chengzhang Gong, Li Fan, and Chao Xu (2026).
+*Swarm-Inspired Generation of Collective Behaviors in Graph Dynamical Systems*.
+[arXiv:2606.24958](https://arxiv.org/pdf/2606.24958).
+
 <!-- <a id="1">[1]</a> 
 Haitao Yu and Haibo Gao and Liang Ding and Mantian Li and Zongquan Deng and Guangjun Liu (2016). 
 Gait generation with smooth transition using CPG-based locomotion control for hexapod walking robot. 
