@@ -2,6 +2,12 @@
 
 The [project README](../README.md) covers installation, training, simulation and the SIES paper.
 
+## 可编程同步
+
+从[项目愿景](instructions/1-principles/project.md)和[研究笔记](notes/2026-12-16-programmable-synchronization/index.html)了解研究动机。查看[五项核心挑战](instructions/3-directions/research.md)与[研究计划](strategy/NoulliChan007.md)。
+
+整理实验时，按[评估方法](knowledge/evaluation/README.md)核对[实验记录](experiments/README.md)，在[评估进度表](knowledge/what-to-optimize/README.md)查看各项结论与缺失证据。
+
 ## Documentation
 
 | Directory | Contents |

@@ -1,3 +1,29 @@
-# Oscillators and locomotion
+# 振荡器、相位与局部交互律
 
-The [oscillator environment](../../../environment/env.py) represents desired phase lags in cycles. A quarter cycle corresponds to 90 degrees. The [gait generator](../../../simulation/gait_generator.py) uses oscillator states to generate locomotion signals.
+两个振荡器可以始终相差四分之一周期，同时保持相同的平均频率。SIES 关注这种指定相位差的锁定。公共相移保留所有相位差，颠倒先后顺序则可能改变步态或行波方向。
+
+## 解析控制能做到什么
+
+对同频、目标固定的相位振荡器，令 $e_i=\phi_i-\theta_i$。一种局部反馈是
+
+$$
+\dot\phi_i=\omega+K\sum_{j\in\mathcal N_i}\sin(e_j-e_i).
+$$
+
+在随 $\omega$ 旋转的坐标中，指定相位差的问题化为误差相位的一致性问题。任意一组节点目标都可以代入这条公式。能否从给定初值收敛，还取决于图结构和闭环动力学。[Sarlette 与 Sepulchre](https://arxiv.org/abs/0901.2408)讨论了圆周上一致性问题的收敛条件。[Menara 等](https://arxiv.org/abs/2102.08566)也研究了通过优化振荡器参数指定同步模式的逆问题。
+
+对按环排序的节点，可沿环将相邻误差相位差折回主值区间，求和再除以 $2\pi$，得到误差绕数。某些最近邻 Kuramoto 环上存在稳定的非零绕数扭转态，见 [Berglund、Medvedev 与 Simpson](https://arxiv.org/abs/2412.15136)。因此，锁定在有序状态并不自动意味着达到目标。这个结论有特定的模型前提，判断 SIES 的失锁机制仍需查看轨迹。
+
+## SIES 已有工作的范围
+
+- [训练脚本](../../../train.py)在 8 节点图上训练。[环境](../../../environment/env.py)给出 4 组目标向量，分量取 0、0.25、0.5、0.75 周期，即 0°、90°、180°、270°。训练目标配置数和节点可取相位数是两个概念。
+- [论文第 2.1–2.2 节](https://arxiv.org/html/2606.24958v1)报告了 4 至 120 节点上的泛化实验，并单独考察稀疏连接。随机目标从 $2\pi p/N$ 的离散网格采样。[目标生成代码](../../../data_utils.py)还支持自定义相位。审核时区分离散网格、连续采样和任意目标的数学保证。
+- [仿真步态生成器](../../../simulation/gait_generator.py)使用相位驱动运动。[六足机器人接口](../../../experiments/hexapod/sies_cpg_gait_generator.py)接收外部提供的活动腿编号与目标相位，因此需要区分故障检测、目标选择和节律生成。
+
+## 任意初值的边界情况
+
+在当前默认 [Policy](../../../agent/networks.py) 和[耦合层](../../../agent/actor_net.py)下，目标编码影响注意力系数，传递的消息仍乘以邻居状态的无偏置线性投影。如果所有二维状态均为零、系数有限且无外部激励，消息和控制输出都为零。[Hopf 漂移项](../../../environment/env.py)此时也为零，系统会停在原点，相位无定义。
+
+这是从代码可直接检查的边界情形。C1 要写清研究的是任意初始相位、某个非零振幅范围，还是包含全零状态的完整状态空间。若实测采用了启动激励，也应记录该激励。
+
+参见[评估方法](../evaluation/README.md)和[五项挑战的评估进度](../what-to-optimize/README.md)。

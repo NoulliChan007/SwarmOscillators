@@ -1,7 +1,29 @@
-# Experiment records
+# 实验记录
 
-The [experiment scripts](../../experiments/) run the evaluations. This directory holds the written records.
+[实验脚本](../../experiments/)负责运行实验。本目录保存结果解释、证据位置和复现方法。可以按 `<issue-number>-<short-name>/` 或描述性名称分目录，每份记录用 `README.md` 概括结论，过程可另记在 `dev_log.md`。
 
-Use one folder per experiment, such as `<issue-number>-<short-name>/`. Start its `README.md` with the result, then describe the question, setup, evidence and limitations. A separate `dev_log.md` can capture intermediate runs.
+## 已有数据如何归档
 
-For a synchronization experiment, record the checkpoint, graph, oscillator dynamics, target phases, initial states, random seeds and evaluation window.
+可以直接从现有 CSV、日志、图表或轨迹开始。保留原始文件名和单位，记录能追溯到的数据来源。缺少的字段标为“未知”，无需为匹配模板改动原始数据。只有汇总图时，注明可以读出的趋势和无法重算的指标。
+
+## 可复制的记录模板
+
+```markdown
+# 一句话结论及适用范围
+
+关联挑战（C1–C5，可多选）与研究问题
+
+## 数据与复现
+- 记录日期、数据来源、文件名、试验编号及对应图表
+- 代码版本、运行命令或配置、随机种子、策略权重标识、是否重新训练或调参
+- 节点数、拓扑与邻居数、动力学、初值及采样分布
+- 步长、时间与相位单位、目标配置、指令和故障发生时刻
+- 对照方法、观测信息、增益、限幅与最终施加的控制量
+
+## 结果
+- 原始判据、重复次数、成功数、超时与其他失败数
+- 分组指标、不确定性、代表性轨迹和反例
+- 对各项挑战分别能支持什么、不能回答什么、还缺什么
+```
+
+审核时参考[评估方法](../knowledge/evaluation/README.md)，再把记录链接和范围写入[评估进度表](../knowledge/what-to-optimize/README.md)。多份文件来自同一次运行时，用试验编号关联，统计重复次数时只计一次。

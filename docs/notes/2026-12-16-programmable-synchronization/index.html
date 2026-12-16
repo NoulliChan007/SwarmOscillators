@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Note 01 · 为什么研究可编程同步？ | SwarmOscillators</title>
+  <style>
+    :root {
+      --ink: #162f35;
+      --muted: #526568;
+      --line: #cad9d6;
+      --teal: #006b62;
+      --rust: #a34023;
+      --mint: #e9f4ef;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: #fbfcfa; color: var(--ink);
+      font: 16px/1.85 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    main { width: min(100% - 36px, 860px); margin: auto; padding: 32px 0 70px; }
+    header { border-top: 4px solid var(--teal); padding-top: 16px; }
+    .meta, nav, .key { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; }
+    .meta { color: var(--teal); font: 600 13px/1.6 ui-monospace, monospace; }
+    time { margin-left: auto; }
+    h1, h2 { line-height: 1.35; text-wrap: balance; }
+    h1 { font-size: clamp(30px, 5.5vw, 46px); margin: 30px 0 8px; letter-spacing: -.035em; }
+    .subtitle { color: var(--muted); font-size: 15px; line-height: 1.55; margin: 0; }
+    .lead { font-size: 1.13rem; margin: 24px 0; }
+    nav { padding: 12px 0; border-block: 1px solid var(--line); font-size: 14px; }
+    a { color: var(--teal); text-underline-offset: 4px; }
+    a:hover { color: var(--rust); }
+    h2 { margin: 38px 0 14px; font-size: 23px; }
+    p { margin: 12px 0; }
+    .question { padding: 14px 20px; border-left: 3px solid var(--teal); background: var(--mint); }
+    figure { margin: 22px 0; border: 1px solid var(--line); border-radius: 10px; background: white; padding: clamp(14px, 3vw, 26px); }
+    figcaption { font-weight: 650; }
+    small, .key, footer { color: var(--muted); font-size: 14px; }
+    fieldset { border: 0; margin: 14px 0 0; padding: 0; min-width: 0; }
+    legend { padding: 0 0 6px; font-size: 14px; }
+    input { margin: 0 3px 0 0; accent-color: var(--teal); }
+    label { cursor: pointer; display: inline-block; margin-right: 14px; }
+    .key { margin-top: 10px; }
+    .key b { color: var(--teal); }
+    .key strong { color: var(--rust); }
+    svg { display: block; width: 100%; margin: 6px 0; }
+    .reverse { display: none; }
+    #back:checked ~ .reverse { display: block; }
+    #back:checked ~ .forward { display: none; }
+    #back:checked ~ svg .measured { transform: scaleY(-1); transform-origin: 50% 50%; }
+    .reading { margin: 0; padding: 10px 14px; line-height: 1.65; background: var(--mint); }
+    .reading.reverse { background: #fcf0e8; }
+    dl { margin: 12px 0; }
+    dt { padding-top: 11px; border-top: 1px solid var(--line); font-weight: 650; color: var(--teal); }
+    dd { margin: 2px 0 14px; }
+    footer { margin-top: 38px; border-top: 1px solid var(--line); padding-top: 14px; }
+    @media (max-width: 520px) {
+      main { padding-top: 16px; }
+      h2 { font-size: 21px; }
+      .meta { font-size: 12px; }
+      .lead { font-size: 1.05rem; }
+      nav { gap: 6px 12px; }
+    }
+    @media print {
+      body { background: white; font-size: 11pt; }
+      main { width: 100%; padding: 0; }
+      nav { display: none; }
+      figure, dt, h2 { break-inside: avoid; }
+      dt, h2 { break-after: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="meta"><span>SIES &nbsp;/&nbsp; NOTE 01</span><span>研究提案</span><time datetime="2026-12-16">2026-12-16</time></div>
+      <h1>为什么研究可编程同步？</h1>
+      <p class="subtitle" lang="en">Why Programmable Synchronization Matters<br>From Coupled Oscillators to a Foundation Model for Collective Dynamics</p>
+      <p class="lead">让一台正在行走的多足机器人改变步态。每条腿只能获得附近几条腿的信息，关节有输出上限，切换途中还可能有一条腿失效。只给出新的相位关系，原来的局部交互律还能让整台机器人协调地走下去吗？</p>
+      <nav aria-label="本页目录">
+        <a href="#inverse">逆问题</a><a href="#learning">学习的价值</a>
+        <a href="#waves">行波示例</a><a href="#joint">五项挑战</a>
+        <a href="#applications">跨领域检验</a><a href="#claims">论证边界</a>
+      </nav>
+    </header>
+
+    <section id="inverse">
+      <h2>从解释自组织到指定集体行为</h2>
+      <p>给定一条耦合公式，研究网络会形成什么模式，这是正向问题。这里从期望的全局行为出发，追问每个节点应怎样响应邻居，才能共同实现目标。我们把它称为自组织的逆问题。</p>
+      <p>同步可以作为跨系统复用的基本能力。多足机器人的落足次序、纤毛阵列的传播波和分布式设备的节律安排，都可以用相对相位描述。工程价值来自对这种关系的控制，例如在负载改变后仍能维持有效输运。</p>
+      <p class="question"><strong>研究假设</strong>　从 8 个 Hopf 振荡器和 4 组目标配置出发，学习一套可复用的局部交互律。固定参数后，改变目标、规模、连接和节点动力学，检验它能否跨物理系统直接工作。</p>
+    </section>
+
+    <section id="learning">
+      <h2>为什么需要学习？</h2>
+      <p>对于同频相位振荡器，先用实测相位减去各自的目标相位，再让邻居之间的相位误差趋于一致，就可以构造支持连续目标的解析反馈。<a href="https://arxiv.org/abs/2102.08566">Menara 等的工作</a>也已展示如何通过参数设计实现指定的同步模式。</p>
+      <p>这给学习方法提供了明确的比较对象。同样的观测范围、通信次数和执行器限幅下，学习到的规则能否从更多初值出发，到达正确模式，并更快摆脱旧模式？如果经典反馈在某一条件下同样可靠，控制代价和迁移时需要修改的参数就尤其重要。</p>
+    </section>
+
+    <section id="waves">
+      <h2>已经同步，为什么还可能走错方向？</h2>
+      <p>假设 12 个节点围成一圈，目标是每前进一个节点，相位增加 30°。如果实际相位每次减少 30°，两种行波都很有序，但节点的先后顺序相反。</p>
+      <figure>
+        <figcaption>同一时刻的 12 个节点信号</figcaption>
+        <small>理想相位构造，仅用于说明指标。横轴按节点 0 到 11 排列，纵轴为相位的正弦值。</small>
+        <fieldset>
+          <legend>选择实际相位增量</legend>
+          <input type="radio" id="ahead" name="direction" checked>
+          <label for="ahead">+30°</label>
+          <input type="radio" id="back" name="direction">
+          <label for="back">−30°</label>
+          <div class="key"><b>实线 · 目标信号</b><strong>虚线圆点 · 实际信号</strong></div>
+          <svg viewBox="0 0 700 174" role="img" aria-label="选择正向时两条曲线重合，选择反向时两条曲线关于水平轴对称">
+            <defs>
+              <polyline id="wave" points="20,87 80,53 140,28.11 200,19 260,28.11 320,53 380,87 440,121 500,145.89 560,155 620,145.89 680,121"/>
+              <marker id="dot" markerWidth="6" markerHeight="6" refX="3" refY="3" markerUnits="userSpaceOnUse">
+                <circle cx="3" cy="3" r="3" fill="#a34023"/>
+              </marker>
+            </defs>
+            <path d="M10 19H690 M10 87H690 M10 155H690" stroke="#dae5e2" stroke-width="1.5"/>
+            <use href="#wave" fill="none" stroke="#006b62" stroke-width="5" stroke-linejoin="round"/>
+            <use class="measured" href="#wave" fill="none" stroke="#a34023" stroke-width="3" stroke-dasharray="9 6"
+                 marker-start="url(#dot)" marker-mid="url(#dot)" marker-end="url(#dot)"/>
+          </svg>
+          <p class="reading forward"><strong>R<sub>target</sub> = 1</strong>　各节点的相位误差一致。即使所有节点一起平移相同的相位，得分也保持为 1。</p>
+          <p class="reading reverse"><strong>R<sub>target</sub> = 0</strong>　误差相位每步减少 60°，沿环绕两圈，单位向量相互抵消。若允许翻转相位符号再评分，会错误地得到 1。</p>
+        </fieldset>
+      </figure>
+      <p>对于这两条波，忽略目标的普通序参量都为零。有向任务需要固定相位正向，才能判定模式是否真的切换。<a href="https://arxiv.org/abs/2412.15136">最近邻 Kuramoto 环上的扭转态研究</a>也提示我们，某些错误模式本身就可能稳定。具体失效机制要用各自系统的轨迹检验。</p>
+    </section>
+
+    <section id="joint">
+      <h2>把五项挑战放进同一段运行过程</h2>
+      <dl>
+        <dt>C1　从不同初值启动</dt>
+        <dd>从随机相位、近零振幅和已锁定的错误模式启动。观察哪些初值最终形成目标，哪些落入其他吸引子。要提出全局保证，还需明确允许的初始状态域并给出证明。</dd>
+        <dt>C2　扩大网络，固定局部通信预算</dt>
+        <dd>让每个节点继续只接收相同数量的邻居消息。逐级扩大网络，对比达到同等精度的时间和失败率，单列长程边的影响。</dd>
+        <dt>C3　运行中更换指令</dt>
+        <dd>在正向行波稳定后下达反向指令，保留全部状态。测量从下令到新模式持续锁定的时间，观察运动是否中断。</dd>
+        <dt>C4　引入动力学差异和局部故障</dt>
+        <dd>在混合动力学或频率有差异的网络中，加入扰动或停用部分节点。记录谁提供故障信息，哪些节点调整了目标，任务何时恢复。</dd>
+        <dt>C5　全程执行严格输入限幅</dt>
+        <dd>让所有对照方法遵守同一输入预算。把收敛时间、控制代价和扰动后的稳定性放在一起比较，寻找改善一种性能时付出的代价。</dd>
+      </dl>
+      <p class="question">关键证据是可以按试验编号关联的完整运行记录。若五个指标分别来自不同的权重、网络或运行条件，就只能回答各自的局部问题。</p>
+    </section>
+
+    <section id="applications">
+      <h2>哪些真实任务值得优先验证？</h2>
+      <p><strong>多足与模块化机器人。</strong> 可以先沿用已有的步态实验。让一条腿在运动中失效，记录步态重构、行进速度和机体稳定性。把外部重新指定步态和系统自主选择步态分开评价。</p>
+      <p><strong>人工纤毛与流体输运。</strong> 在可独立控制的执行器阵列上，改变相位梯度，测量流量、流向和局部失效后的恢复。<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9417179/">可重构纤毛表面的工作</a>提供了物理任务参照。实际流向还取决于拍动方式和流体条件。</p>
+      <p><strong>能源与通信。</strong> 分布式设备的交错运行和时隙协调是候选任务。迁移前需说明系统允许测到什么、能控制什么，以及相位误差怎样影响纹波或时隙冲突。</p>
+    </section>
+
+    <section id="claims">
+      <h2>论文可以主张到哪里？</h2>
+      <p><a href="https://arxiv.org/html/2606.24958v1">SIES 预印本</a>报告了未见网络规模、目标配置和节点动力学上的实验。要进一步提出“可编程同步基础模型”，还需要展示同一份冻结策略在不同物理领域中的任务表现，并披露每个领域的接口适配和调参成本。</p>
+      <p>本文把“在五项约束同时成立时，学习到的交互律能否超越解析方法”保留为可检验的假设。比较时写清具体对照、条件和反例。若发现某类解析律也能跨域复用，这将帮助识别学习带来的增益究竟来自哪里。</p>
+    </section>
+
+    <footer>
+      <strong>相关文档</strong> · <a href="../../instructions/1-principles/project.md">项目愿景</a> ·
+      <a href="../../instructions/3-directions/research.md">研究方向</a> ·
+      <a href="../../knowledge/evaluation/README.md">评估方法</a> ·
+      <a href="../../knowledge/what-to-optimize/README.md">评估进度</a>
+    </footer>
+  </main>
+</body>
+</html>

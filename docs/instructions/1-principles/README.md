@@ -1,3 +1,3 @@
 # Principles
 
-Record the project's long-term scientific goals and the principles that guide research decisions.
+[可编程同步基础模型](project.md)介绍项目的长期科学目标，以及为何要从少量同步模式中学习可迁移的局部交互规律。
